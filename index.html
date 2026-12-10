@@ -81,13 +81,11 @@ h2{font-size:15px;font-weight:700;margin:0 0 10px;color:var(--dim)}
 .kpi .line .num{font-size:20px}
 @media(max-width:520px){.duo{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="duo">
-  <div class="panel kpi">
-    <h2>유튜브 어제 조회수</h2>
-    <div class="num" id="ytViews">0</div>
-    <p id="ytDelta"></p>
-    <div class="line"><span>구독자</span><span class="num" id="ytSubs">0</span></div>
-  </div>
+<section class="panel">
+  <h2>유튜브 오늘 조회수와 7일 흐름</h2>
+  <div class="rows" id="ytRows"></div>
+</section>
+<section class="duo" style="grid-template-columns:minmax(0,1fr)">
   <div class="panel kpi">
     <h2>쿠팡 파트너스 어제 수익</h2>
     <div class="num" id="cpRev">0</div>
@@ -139,7 +137,7 @@ function sample(){
     {id:'gavis_',name:'GAVIS',days:mk(1450,260)},
     {id:'ballog365',name:'하루한팁',days:mk(520,90)},
     {id:'sportrend',name:'생활한끗',days:mk(310,70)}],
-    youtube:{viewsYesterday:8420,viewsPrev:7310,subs:1287},
+    youtube:[{id:'@갸꿀',name:'갸꿀',days:mk(3200,900),subs:1287,subsDelta:4},{id:'@생활한끗tip',name:'생활한끗tip',days:mk(420,120),subs:212,subsDelta:1}],
     coupang:{revenueYesterday:12840,clicksYesterday:214,ordersYesterday:7,revenueMonth:146300}};
 }
 
@@ -156,19 +154,18 @@ function render(D){
   document.getElementById('upd').textContent=D.updated?D.updated.slice(11)+' 업데이트':'실시간 집계 중';
 
   const kf=n=>n>=1000?(n/1000).toFixed(n>=10000?0:1)+'k':String(n);
-  document.getElementById('rows').innerHTML=blogs.map((b,i)=>{
+  const rowsHTML=(list,off,right)=>list.map((b,k)=>{const i=k+off;
     const max=Math.max(...b.days.map(x=>x.n),1), n=b.days.length;
     const bars=b.days.map((x,j)=>{const t=j===n-1;
             return `<div class="bar${t?' today':''}"><i style="height:${(x.n/max*100).toFixed(1)}%;background:${COLORS[i%3]}"><b class="f">${fmt(x.n)}</b><b class="s">${esc(kf(x.n))}</b></i></div>`}).join('');
     return `<div class="row"><div><b>${esc(b.name)}</b><small>${esc(b.id)}</small></div>
       <div class="bars" title="최근 7일 마지막이 오늘">${bars}</div>
-      <div class="rv"><span class="num">${fmt(last(b))}</span><span class="d" style="color:var(--dim)">어제 ${fmt(prev(b))}</span></div></div>`}).join('');
+      <div class="rv"><span class="num">${fmt(last(b))}</span><span class="d" style="color:var(--dim)">${right(b)}</span></div></div>`}).join('');
+  document.getElementById('rows').innerHTML=rowsHTML(blogs,0,b=>'어제 '+fmt(prev(b)));
+  const yt=Array.isArray(D.youtube)?D.youtube:[];
+  document.getElementById('ytRows').innerHTML=yt.length?rowsHTML(yt,1,b=>'구독자 '+fmt(b.subs||0)+(b.subsDelta?` (${b.subsDelta>0?'+':'−'}${fmt(Math.abs(b.subsDelta))})`:'')):'<p class="note">유튜브 API 키를 연결하면 채널별 조회수가 나와요</p>';
 
 
-  const y=D.youtube||{}, yd=(y.viewsYesterday||0)-(y.viewsPrev||0);
-  document.getElementById('ytViews').textContent=fmt(y.viewsYesterday||0);
-  document.getElementById('ytDelta').textContent=(yd>=0?'전날보다 ':'전날보다 ')+fmt(Math.abs(yd))+(yd>=0?' 늘었어요':' 줄었어요');
-  document.getElementById('ytSubs').textContent=fmt(y.subs||0);
   const c=D.coupang||{};
   document.getElementById('cpRev').textContent=won(c.revenueYesterday||0);
   document.getElementById('cpSub').textContent=`클릭 ${fmt(c.clicksYesterday||0)} · 주문 ${fmt(c.ordersYesterday||0)}`;

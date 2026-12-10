@@ -7,6 +7,7 @@
 import json
 import os
 import re
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
@@ -15,6 +16,11 @@ BLOGS = [
     {"id": "ballog365", "name": "하루한팁"},
     {"id": "sportrend", "name": "생활한끗"},
 ]
+YT_CHANNELS = [
+    {"handle": "@갸꿀", "name": "갸꿀"},
+    {"handle": "@생활한끗tip", "name": "생활한끗tip"},
+]
+YT_URL = "https://www.googleapis.com/youtube/v3/channels?part=statistics&forHandle={}&key={}"
 URL = "https://blog.naver.com/NVisitorgp4Ajax.naver?blogId={}"
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data.json")
 KST = timezone(timedelta(hours=9))
@@ -34,6 +40,57 @@ def fetch(blog_id):
     if not out:
         raise RuntimeError(f"{blog_id}: 방문자 데이터를 찾지 못했어요")
     return out
+
+
+def fetch_yt(handle, key):
+    url = YT_URL.format(urllib.parse.quote(handle), key)
+    with urllib.request.urlopen(url, timeout=20) as r:
+        js = json.load(r)
+    items = js.get("items") or []
+    if not items:
+        raise RuntimeError(f"{handle}: 유튜브 채널을 찾지 못했어요")
+    st = items[0]["statistics"]
+    return int(st.get("viewCount", 0)), int(st.get("subscriberCount", 0)), int(st.get("videoCount", 0))
+
+
+def collect_youtube(data, today, errors):
+    key = os.environ.get("YT_API_KEY", "").strip()
+    yth = data.get("yt_history", {})
+    if not key:
+        errors.append("YT_API_KEY 가 없어서 유튜브는 건너뛰었어요")
+    for c in YT_CHANNELS:
+        h = yth.setdefault(c["handle"], {})
+        if key:
+            try:
+                views, subs, vids = fetch_yt(c["handle"], key)
+                first = h.get(today.isoformat(), {}).get("v0", views)
+                h[today.isoformat()] = {"v0": first, "v": views, "s": subs, "n": vids}  # 그날 첫 값과 마지막 누적값
+            except Exception as e:
+                errors.append(str(e))
+        cutoff = (today - timedelta(days=KEEP_DAYS)).isoformat()
+        yth[c["handle"]] = {d: x for d, x in sorted(h.items()) if d >= cutoff}
+    data["yt_history"] = yth
+
+    def daily(h, d):  # 그날 조회수 = 그날 누적 - 전날 누적
+        cur = h.get(d.isoformat()); prev = h.get((d - timedelta(days=1)).isoformat())
+        if not cur:
+            return 0
+        base = prev["v"] if prev else cur.get("v0", cur["v"])  # 전날 기록이 없으면 그날 첫 수집 이후만
+        return max(cur["v"] - base, 0)
+
+    out = []
+    for c in YT_CHANNELS:
+        h = yth.get(c["handle"], {})
+        last = h[max(h)] if h else {"v": 0, "s": 0, "n": 0}
+        y = h.get((today - timedelta(days=1)).isoformat())
+        out.append({
+            "id": c["handle"], "name": c["name"],
+            "days": [{"d": (today - timedelta(days=i)).isoformat(),
+                      "n": daily(h, today - timedelta(days=i))} for i in range(6, -1, -1)],
+            "subs": last["s"], "subsDelta": last["s"] - y["s"] if y else 0,
+            "videos": last["n"], "totalViews": last["v"],
+        })
+    data["youtube"] = out
 
 
 def main():
@@ -66,7 +123,7 @@ def main():
     ]
     data["history"] = history
     data["updated"] = datetime.now(KST).strftime("%Y-%m-%d %H:%M")
-    data.setdefault("youtube", {"viewsYesterday": 0, "viewsPrev": 0, "subs": 0})
+    collect_youtube(data, today, errors)
     data.setdefault("coupang", {"revenueYesterday": 0, "clicksYesterday": 0,
                                 "ordersYesterday": 0, "revenueMonth": 0})
     data["errors"] = errors
