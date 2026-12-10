@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>갸비스 통계 보드</title>
+<meta name="claude:search" content="세로 7인치 화면용 블로그와 유튜브 통계 대시보드 시안입니다. 네이버 블로그 세 곳의 어제 방문자 합계와 7일 추이, 블로그별 비교, 유튜브와 쿠팡 파트너스 요약, 스마트홈 버튼 자리를 야구장 전광판처럼 보여줍니다. 키오스크 화면, 홈 대시보드, 스탯 보드라고도 부릅니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 경기장 전광판처럼 짧고 단단하게, 숫자가 주인공
+   IDEA: 야구장 외야 스코어보드, 블로그 세 곳이 세 팀처럼 한 줄씩
+   PICTURE: 7일 방문자 막대 전광판, 맨 위 큰 합계 숫자
+   COLOUR and TYPE: 잔디 짙은 녹색 바탕, 흰 글자, 홈런 빨강 하나 / Barlow Condensed 숫자 + Noto Sans KR
+   LAYOUT: 800x1280 세로 한 화면, 위 합계 → 블로그 3줄 → 주간 차트 → 유튜브·쿠팡 → IoT 버튼 */
+:root{color-scheme:light dark;--bg:light-dark(#0f3d2e,#0a2a20);--panel:light-dark(#145040,#103a2e);--ink:#f4f7f2;--dim:#a9c4b6;--line:rgba(255,255,255,.14);--hot:#ff4b3a;--b1:#f4f7f2;--b2:#ffd24a;--b3:#7fd6ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.num{font-family:"Barlow Condensed","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.wrap{max-width:800px;margin:0 auto;padding:22px max(4vw,16px) 28px;display:grid;gap:18px}
+.panel{background:var(--panel);border-radius:14px;padding:16px 18px}
+h2{font-size:15px;font-weight:700;margin:0 0 10px;color:var(--dim)}
+.note{font-size:13px;color:var(--dim);margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.top h1{font-size:clamp(26px,5vw,36px);line-height:1.05;margin:0;text-wrap:balance}
+.clock{font-size:clamp(28px,6vw,44px);font-weight:800;line-height:1}
+.total{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.total .big{font-size:clamp(72px,18vw,132px);font-weight:800;line-height:.9}
+.delta{font-size:clamp(22px,4.5vw,32px);font-weight:800;white-space:nowrap}
+.up{color:#7dffb0}.down{color:var(--hot)}
+</style>
+<header class="top">
+  <div>
+    <p class="note"><span id="date"></span> · <span id="upd">실시간 집계 중</span></p>
+    <h1>GAVIS 오늘 방문자</h1>
+  </div>
+  <div class="clock num" id="clock">--:--</div>
+</header>
+<section class="total">
+  <span class="big num" id="total">0</span>
+  <span class="delta num" id="totalDelta"></span>
+</section>
+<p class="note" id="sampleNote">예시 숫자로 채운 시안이에요 실제 데이터를 연결하면 바뀌어요</p>
+
+<style>
+.rows{display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2.4fr) auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row b{display:block;font-size:17px}
+.row small{color:var(--dim);font-size:13px}
+.rv{text-align:right;white-space:nowrap}
+.rv .num{font-size:34px;font-weight:800;line-height:1}
+.rv .d{display:block;font-size:14px;font-weight:700}
+.bars{display:flex;gap:4px;align-items:flex-end;height:46px;container-type:inline-size}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.bar i{display:flex;align-items:flex-start;justify-content:center;border-radius:3px 3px 0 0;min-height:20px;padding-top:2px;font:700 15px/1 "Barlow Condensed",sans-serif;color:#0f3d2e;font-style:normal;opacity:.6;white-space:nowrap;overflow:hidden}
+.bar.today i{opacity:1}
+.bar b{display:inline;font-size:inherit}.bar .f{display:inline}.bar .s{display:none}
+@container (max-width:300px){.bar .f{display:none}.bar .s{display:inline}}
+@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr) auto}.bars{grid-column:1/-1;order:3}}
+</style>
+<section class="panel">
+  <h2>블로그별 오늘 방문자와 7일 흐름</h2>
+  <div class="rows" id="rows"></div>
+</section>
+
+
+<style>
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.kpi .num{font-size:clamp(36px,8vw,52px);font-weight:800;line-height:1}
+.kpi p{margin:4px 0 0;color:var(--dim);font-size:14px}
+.kpi .line{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);margin-top:12px;padding-top:10px;font-size:14px}
+.kpi .line .num{font-size:20px}
+@media(max-width:520px){.duo{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="duo">
+  <div class="panel kpi">
+    <h2>유튜브 어제 조회수</h2>
+    <div class="num" id="ytViews">0</div>
+    <p id="ytDelta"></p>
+    <div class="line"><span>구독자</span><span class="num" id="ytSubs">0</span></div>
+  </div>
+  <div class="panel kpi">
+    <h2>쿠팡 파트너스 어제 수익</h2>
+    <div class="num" id="cpRev">0</div>
+    <p id="cpSub"></p>
+    <div class="line"><span>이번 달 누적</span><span class="num" id="cpMonth">0</span></div>
+  </div>
+</section>
+
+<style>
+.iot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.iot button{min-height:72px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.iot button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.iot button:focus-visible{outline:3px solid var(--b2);outline-offset:2px}
+@media(max-width:520px){.iot{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="panel">
+  <h2>집 제어 자리 기기 연결 전이라 눌러도 화면만 바뀌어요</h2>
+  <div class="iot" id="iot"></div>
+</section>
+
+<style>
+details{font-size:14px;color:var(--dim)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+textarea{width:100%;min-height:160px;font:14px/1.4 ui-monospace,monospace;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);padding:10px}
+.btn{margin-top:8px;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
+#err{color:var(--hot)}
+</style>
+<details>
+  <summary>내 데이터 붙여넣기 (data.json 형식)</summary>
+  <textarea id="paste" spellcheck="false"></textarea>
+  <button class="btn" id="apply">적용</button> <span id="err"></span>
+</details>
+
+</div>
+<script>
+{
+const COLORS=['var(--b1)','var(--b2)','var(--b3)'];
+const fmt=n=>Math.round(n).toLocaleString('ko-KR');
+const won=n=>fmt(n)+'원';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const localDay=(d)=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+
+function sample(){
+  const days=[];const t=new Date();
+  for(let i=6;i>=0;i--){const d=new Date(t);d.setDate(t.getDate()-i);days.push(localDay(d))}
+  const mk=(base,sw)=>days.map((d,i)=>({d,n:Math.round(base+sw*Math.sin(i*1.3)+i*base*.03)}));
+  return {sample:true,blogs:[
+    {id:'gavis_',name:'GAVIS',days:mk(1450,260)},
+    {id:'ballog365',name:'하루한팁',days:mk(520,90)},
+    {id:'sportrend',name:'생활한끗',days:mk(310,70)}],
+    youtube:{viewsYesterday:8420,viewsPrev:7310,subs:1287},
+    coupang:{revenueYesterday:12840,clicksYesterday:214,ordersYesterday:7,revenueMonth:146300}};
+}
+
+function render(D){
+  const blogs=D.blogs||[];
+  const last=b=>b.days.at(-1)?.n||0, prev=b=>b.days.at(-2)?.n||0;
+  const main=blogs.find(b=>b.id==='gavis_')||blogs[0]||{days:[]};
+  const tot=last(main), totPrev=prev(main);
+  document.getElementById('total').textContent=fmt(tot);
+  const dd=tot-totPrev, el=document.getElementById('totalDelta');
+  el.textContent=(dd>=0?'▲ ':'▼ ')+fmt(Math.abs(dd))+' 어제 '+fmt(totPrev)+' 대비';
+  el.className='delta num '+(dd>=0?'up':'down');
+  document.getElementById('sampleNote').hidden=!D.sample;
+  document.getElementById('upd').textContent=D.updated?D.updated.slice(11)+' 업데이트':'실시간 집계 중';
+
+  const kf=n=>n>=1000?(n/1000).toFixed(n>=10000?0:1)+'k':String(n);
+  document.getElementById('rows').innerHTML=blogs.map((b,i)=>{
+    const max=Math.max(...b.days.map(x=>x.n),1), n=b.days.length;
+    const bars=b.days.map((x,j)=>{const t=j===n-1;
+            return `<div class="bar${t?' today':''}"><i style="height:${(x.n/max*100).toFixed(1)}%;background:${COLORS[i%3]}"><b class="f">${fmt(x.n)}</b><b class="s">${esc(kf(x.n))}</b></i></div>`}).join('');
+    return `<div class="row"><div><b>${esc(b.name)}</b><small>${esc(b.id)}</small></div>
+      <div class="bars" title="최근 7일 마지막이 오늘">${bars}</div>
+      <div class="rv"><span class="num">${fmt(last(b))}</span><span class="d" style="color:var(--dim)">어제 ${fmt(prev(b))}</span></div></div>`}).join('');
+
+
+  const y=D.youtube||{}, yd=(y.viewsYesterday||0)-(y.viewsPrev||0);
+  document.getElementById('ytViews').textContent=fmt(y.viewsYesterday||0);
+  document.getElementById('ytDelta').textContent=(yd>=0?'전날보다 ':'전날보다 ')+fmt(Math.abs(yd))+(yd>=0?' 늘었어요':' 줄었어요');
+  document.getElementById('ytSubs').textContent=fmt(y.subs||0);
+  const c=D.coupang||{};
+  document.getElementById('cpRev').textContent=won(c.revenueYesterday||0);
+  document.getElementById('cpSub').textContent=`클릭 ${fmt(c.clicksYesterday||0)} · 주문 ${fmt(c.ordersYesterday||0)}`;
+  document.getElementById('cpMonth').textContent=won(c.revenueMonth||0);
+}
+
+
+const IOT=['거실 조명','책상 조명','선풍기','공기청정기'];
+document.getElementById('iot').innerHTML=IOT.map((n,i)=>`<button id="iot${i}" aria-pressed="false">${n}</button>`).join('');
+document.getElementById('iot').addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true')});
+
+function tick(){const t=new Date();document.getElementById('clock').textContent=pad(t.getHours())+':'+pad(t.getMinutes());
+  document.getElementById('date').textContent=t.toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'})}
+tick(); setInterval(tick,15000);
+
+const S=sample();
+document.getElementById('paste').value=JSON.stringify({...S,sample:undefined},null,1);
+document.getElementById('apply').addEventListener('click',()=>{
+  try{const D=JSON.parse(document.getElementById('paste').value);if(!Array.isArray(D.blogs))throw 0;D.sample=false;render(D);document.getElementById('err').textContent=''}
+  catch(e){document.getElementById('err').textContent='형식을 확인해 주세요'}});
+
+render(S);
+fetch('data.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(D=>{if(D&&Array.isArray(D.blogs)){D.sample=false;render(D)}}).catch(()=>{});
+setInterval(()=>fetch('data.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(D=>{if(D&&Array.isArray(D.blogs)){D.sample=false;render(D)}}).catch(()=>{}),600000);
+}
+</script>
+</body>
+</html>
