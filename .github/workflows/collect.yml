@@ -2,7 +2,7 @@ name: 블로그 방문자 수집
 
 on:
   schedule:
-    -     - cron: "7,37 * * * *"
+    - cron: "7,37 * * * *"
   workflow_dispatch:
 
 permissions:
