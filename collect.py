@@ -124,8 +124,7 @@ def main():
     data["history"] = history
     data["updated"] = datetime.now(KST).strftime("%Y-%m-%d %H:%M")
     collect_youtube(data, today, errors)
-    data.setdefault("coupang", {"revenueYesterday": 0, "clicksYesterday": 0,
-                                "ordersYesterday": 0, "revenueMonth": 0})
+    data.pop("coupang", None)
     data["errors"] = errors
 
     with open(DATA, "w", encoding="utf-8") as f:

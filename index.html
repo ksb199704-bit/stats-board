@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>갸비스 통계 보드</title>
-<meta name="claude:search" content="세로 7인치 화면용 블로그와 유튜브 통계 대시보드 시안입니다. 네이버 블로그 세 곳의 어제 방문자 합계와 7일 추이, 블로그별 비교, 유튜브와 쿠팡 파트너스 요약, 스마트홈 버튼 자리를 야구장 전광판처럼 보여줍니다. 키오스크 화면, 홈 대시보드, 스탯 보드라고도 부릅니다.">
+<meta name="claude:search" content="세로 7인치 화면용 블로그와 유튜브 통계 대시보드 시안입니다. 네이버 블로그 세 곳의 어제 방문자 합계와 7일 추이, 블로그별 비교, 유튜브와 스마트홈 버튼 자리를 야구장 전광판처럼 보여줍니다. 키오스크 화면, 홈 대시보드, 스탯 보드라고도 부릅니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 경기장 전광판처럼 짧고 단단하게, 숫자가 주인공
    IDEA: 야구장 외야 스코어보드, 블로그 세 곳이 세 팀처럼 한 줄씩
    PICTURE: 7일 방문자 막대 전광판, 맨 위 큰 합계 숫자
-   COLOUR and TYPE: 잔디 짙은 녹색 바탕, 흰 글자, 홈런 빨강 하나 / Barlow Condensed 숫자 + Noto Sans KR
+   COLOUR and TYPE: 검정 바탕, 흰 글자, 홈런 빨강 하나 / Barlow Condensed 숫자 + Noto Sans KR
    LAYOUT: 800x1280 세로 한 화면, 위 합계 → 블로그 3줄 → 주간 차트 → 유튜브·쿠팡 → IoT 버튼 */
-:root{color-scheme:dark;--bg:#0f3d2e;--panel:#145040;--ink:#f4f7f2;--dim:#a9c4b6;--line:rgba(255,255,255,.14);--hot:#ff4b3a;--b1:#f4f7f2;--b2:#ffd24a;--b3:#7fd6ff}
+:root{color-scheme:dark;--bg:#0a0a0b;--panel:#18191b;--ink:#f4f5f6;--dim:#9a9ea6;--line:rgba(255,255,255,.14);--hot:#ff4b3a;--b1:#f4f7f2;--b2:#ffd24a;--b3:#7fd6ff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
@@ -61,7 +61,7 @@ h2{font-size:15px;font-weight:700;margin:0 0 10px;color:var(--dim)}
 .rv .d{display:block;font-size:14px;font-weight:700}
 .bars{display:flex;gap:4px;align-items:flex-end;height:46px;container-type:inline-size}
 .bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
-.bar i{display:flex;align-items:flex-start;justify-content:center;border-radius:3px 3px 0 0;min-height:20px;padding-top:2px;font:700 15px/1 "Barlow Condensed",sans-serif;color:#0f3d2e;font-style:normal;opacity:.6;white-space:nowrap;overflow:hidden}
+.bar i{display:flex;align-items:flex-start;justify-content:center;border-radius:3px 3px 0 0;min-height:20px;padding-top:2px;font:700 15px/1 "Barlow Condensed",sans-serif;color:#111;font-style:normal;opacity:.6;white-space:nowrap;overflow:hidden}
 .bar.today i{opacity:1}
 .bar b{display:inline;font-size:inherit}.bar .f{display:inline}.bar .s{display:none}
 @container (max-width:300px){.bar .f{display:none}.bar .s{display:inline}}
@@ -84,14 +84,6 @@ h2{font-size:15px;font-weight:700;margin:0 0 10px;color:var(--dim)}
 <section class="panel">
   <h2>유튜브 오늘 조회수와 7일 흐름</h2>
   <div class="rows" id="ytRows"></div>
-</section>
-<section class="duo" style="grid-template-columns:minmax(0,1fr)">
-  <div class="panel kpi">
-    <h2>쿠팡 파트너스 어제 수익</h2>
-    <div class="num" id="cpRev">0</div>
-    <p id="cpSub"></p>
-    <div class="line"><span>이번 달 누적</span><span class="num" id="cpMonth">0</span></div>
-  </div>
 </section>
 
 <style>
@@ -137,8 +129,7 @@ function sample(){
     {id:'gavis_',name:'GAVIS',days:mk(1450,260)},
     {id:'ballog365',name:'하루한팁',days:mk(520,90)},
     {id:'sportrend',name:'생활한끗',days:mk(310,70)}],
-    youtube:[{id:'@갸꿀',name:'갸꿀',days:mk(3200,900),subs:1287,subsDelta:4},{id:'@생활한끗tip',name:'생활한끗tip',days:mk(420,120),subs:212,subsDelta:1}],
-    coupang:{revenueYesterday:12840,clicksYesterday:214,ordersYesterday:7,revenueMonth:146300}};
+    youtube:[{id:'@갸꿀',name:'갸꿀',days:mk(3200,900),subs:1287,subsDelta:4},{id:'@생활한끗tip',name:'생활한끗tip',days:mk(420,120),subs:212,subsDelta:1}]};
 }
 
 function render(D){
@@ -166,10 +157,6 @@ function render(D){
   document.getElementById('ytRows').innerHTML=yt.length?rowsHTML(yt,1,b=>'구독자 '+fmt(b.subs||0)+(b.subsDelta?` (${b.subsDelta>0?'+':'−'}${fmt(Math.abs(b.subsDelta))})`:'')):'<p class="note">유튜브 API 키를 연결하면 채널별 조회수가 나와요</p>';
 
 
-  const c=D.coupang||{};
-  document.getElementById('cpRev').textContent=won(c.revenueYesterday||0);
-  document.getElementById('cpSub').textContent=`클릭 ${fmt(c.clicksYesterday||0)} · 주문 ${fmt(c.ordersYesterday||0)}`;
-  document.getElementById('cpMonth').textContent=won(c.revenueMonth||0);
 }
 
 
