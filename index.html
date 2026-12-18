@@ -87,14 +87,16 @@ h2{font-size:15px;font-weight:700;margin:0 0 10px;color:var(--dim)}
 </section>
 
 <style>
-.iot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.iot button{min-height:72px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
-.iot button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.iot button:focus-visible{outline:3px solid var(--b2);outline-offset:2px}
+.iot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.iot a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:72px;border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;font:700 16px "Noto Sans KR",sans-serif;text-align:center;padding:8px}
+.iot a small{font:400 12px "Noto Sans KR",sans-serif;color:var(--dim)}
+.iot a:active{background:var(--ink);color:var(--bg)}
+.iot a:focus-visible{outline:3px solid var(--b2);outline-offset:2px}
+.iot .open{grid-column:1/-1;min-height:72px;font-size:18px;background:var(--ink);color:var(--bg)}
 @media(max-width:520px){.iot{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <section class="panel">
-  <h2>집 제어 자리 기기 연결 전이라 눌러도 화면만 바뀌어요</h2>
+  <h2>집 제어</h2>
   <div class="iot" id="iot"></div>
 </section>
 
@@ -160,9 +162,8 @@ function render(D){
 }
 
 
-const IOT=['거실 조명','책상 조명','선풍기','공기청정기'];
-document.getElementById('iot').innerHTML=IOT.map((n,i)=>`<button id="iot${i}" aria-pressed="false">${n}</button>`).join('');
-document.getElementById('iot').addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true')});
+const ST='intent://#Intent;package=com.samsung.android.oneconnect;S.browser_fallback_url='+encodeURIComponent('https://play.google.com/store/apps/details?id=com.samsung.android.oneconnect')+';end';
+document.getElementById('iot').innerHTML=`<a class="open" href="${ST}">스마트싱스 열기</a>`;
 
 function tick(){const t=new Date();document.getElementById('clock').textContent=pad(t.getHours())+':'+pad(t.getMinutes());
   document.getElementById('date').textContent=t.toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'})}
