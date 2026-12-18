@@ -86,19 +86,6 @@ h2{font-size:15px;font-weight:700;margin:0 0 10px;color:var(--dim)}
   <div class="rows" id="ytRows"></div>
 </section>
 
-<style>
-.iot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.iot a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:72px;border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;font:700 16px "Noto Sans KR",sans-serif;text-align:center;padding:8px}
-.iot a small{font:400 12px "Noto Sans KR",sans-serif;color:var(--dim)}
-.iot a:active{background:var(--ink);color:var(--bg)}
-.iot a:focus-visible{outline:3px solid var(--b2);outline-offset:2px}
-.iot .open{grid-column:1/-1;min-height:72px;font-size:18px;background:var(--ink);color:var(--bg)}
-@media(max-width:520px){.iot{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style>
-<section class="panel">
-  <h2>집 제어</h2>
-  <div class="iot" id="iot"></div>
-</section>
 
 <style>
 details{font-size:14px;color:var(--dim)}
@@ -162,8 +149,6 @@ function render(D){
 }
 
 
-const ST='intent://#Intent;package=com.samsung.android.oneconnect;S.browser_fallback_url='+encodeURIComponent('https://play.google.com/store/apps/details?id=com.samsung.android.oneconnect')+';end';
-document.getElementById('iot').innerHTML=`<a class="open" href="${ST}">스마트싱스 열기</a>`;
 
 function tick(){const t=new Date();document.getElementById('clock').textContent=pad(t.getHours())+':'+pad(t.getMinutes());
   document.getElementById('date').textContent=t.toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'})}
@@ -176,6 +161,9 @@ document.getElementById('apply').addEventListener('click',()=>{
   catch(e){document.getElementById('err').textContent='형식을 확인해 주세요'}});
 
 render(S);
+let ver=null;
+const checkVer=()=>fetch('./',{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{if(!t)return;const v=t.length+':'+t.slice(-300);if(ver===null)ver=v;else if(v!==ver)location.reload()}).catch(()=>{});
+checkVer(); setInterval(checkVer,600000);
 fetch('data.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(D=>{if(D&&Array.isArray(D.blogs)){D.sample=false;render(D)}}).catch(()=>{});
 setInterval(()=>fetch('data.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(D=>{if(D&&Array.isArray(D.blogs)){D.sample=false;render(D)}}).catch(()=>{}),600000);
 }
