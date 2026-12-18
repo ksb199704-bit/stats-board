@@ -87,18 +87,6 @@ h2{font-size:15px;font-weight:700;margin:0 0 10px;color:var(--dim)}
 </section>
 
 
-<style>
-details{font-size:14px;color:var(--dim)}
-summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
-textarea{width:100%;min-height:160px;font:14px/1.4 ui-monospace,monospace;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);padding:10px}
-.btn{margin-top:8px;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font:700 15px "Noto Sans KR",sans-serif;cursor:pointer}
-#err{color:var(--hot)}
-</style>
-<details>
-  <summary>내 데이터 붙여넣기 (data.json 형식)</summary>
-  <textarea id="paste" spellcheck="false"></textarea>
-  <button class="btn" id="apply">적용</button> <span id="err"></span>
-</details>
 
 </div>
 <script>
@@ -155,10 +143,6 @@ function tick(){const t=new Date();document.getElementById('clock').textContent=
 tick(); setInterval(tick,15000);
 
 const S=sample();
-document.getElementById('paste').value=JSON.stringify({...S,sample:undefined},null,1);
-document.getElementById('apply').addEventListener('click',()=>{
-  try{const D=JSON.parse(document.getElementById('paste').value);if(!Array.isArray(D.blogs))throw 0;D.sample=false;render(D);document.getElementById('err').textContent=''}
-  catch(e){document.getElementById('err').textContent='형식을 확인해 주세요'}});
 
 render(S);
 let ver=null;
