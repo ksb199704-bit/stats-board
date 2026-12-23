@@ -19,8 +19,9 @@ BLOGS = [
 YT_CHANNELS = [
     {"handle": "@갸꿀", "name": "갸꿀"},
     {"handle": "@생활한끗tip", "name": "생활한끗tip"},
+    {"handle": "@popcomparetv", "id": "UCPep6SVqHzXeK-XnFIxR4aA", "name": "PopCompare"},
 ]
-YT_URL = "https://www.googleapis.com/youtube/v3/channels?part=statistics&forHandle={}&key={}"
+YT_URL = "https://www.googleapis.com/youtube/v3/channels?part=statistics&{}={}&key={}"
 URL = "https://blog.naver.com/NVisitorgp4Ajax.naver?blogId={}"
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data.json")
 KST = timezone(timedelta(hours=9))
@@ -42,8 +43,8 @@ def fetch(blog_id):
     return out
 
 
-def fetch_yt(handle, key):
-    url = YT_URL.format(urllib.parse.quote(handle), key)
+def fetch_yt(handle, key, cid=None):
+    url = YT_URL.format("id", cid, key) if cid else YT_URL.format("forHandle", urllib.parse.quote(handle), key)
     with urllib.request.urlopen(url, timeout=20) as r:
         js = json.load(r)
     items = js.get("items") or []
@@ -62,7 +63,7 @@ def collect_youtube(data, today, errors):
         h = yth.setdefault(c["handle"], {})
         if key:
             try:
-                views, subs, vids = fetch_yt(c["handle"], key)
+                views, subs, vids = fetch_yt(c["handle"], key, c.get("id"))
                 first = h.get(today.isoformat(), {}).get("v0", views)
                 h[today.isoformat()] = {"v0": first, "v": views, "s": subs, "n": vids}  # 그날 첫 값과 마지막 누적값
             except Exception as e:
