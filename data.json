@@ -175,7 +175,7 @@
    "2026-12-26": 27
   }
  },
- "updated": "2026-12-26 12:30",
+ "updated": "2026-12-26 12:40",
  "youtube": [
   {
    "id": "@갸꿀",
@@ -245,13 +245,13 @@
     },
     {
      "d": "2026-12-26",
-     "n": 1223
+     "n": 234
     }
    ],
    "subs": 7,
    "subsDelta": 0,
    "videos": 15,
-   "totalViews": 11806
+   "totalViews": 10817
   },
   {
    "id": "@popcomparetv",
@@ -292,7 +292,11 @@
    "totalViews": 3327
   }
  ],
- "errors": [],
+ "errors": [
+  "HTTP Error 403: Forbidden",
+  "HTTP Error 403: Forbidden",
+  "HTTP Error 403: Forbidden"
+ ],
  "yt_history": {
   "@갸꿀": {
    "2026-12-11": {
@@ -485,7 +489,7 @@
    },
    "2026-12-26": {
     "v0": 10583,
-    "v": 11806,
+    "v": 10817,
     "s": 7,
     "n": 15
    }
