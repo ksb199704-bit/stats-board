@@ -178,7 +178,7 @@
    "2026-12-27": 41
   }
  },
- "updated": "2026-12-27 15:40",
+ "updated": "2026-12-27 15:50",
  "youtube": [
   {
    "id": "@갸꿀",
@@ -295,7 +295,11 @@
    "totalViews": 5915
   }
  ],
- "errors": [],
+ "errors": [
+  "HTTP Error 403: Forbidden",
+  "HTTP Error 403: Forbidden",
+  "HTTP Error 403: Forbidden"
+ ],
  "yt_history": {
   "@갸꿀": {
    "2026-12-11": {
